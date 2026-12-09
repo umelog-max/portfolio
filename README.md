@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ume.Blog（ポートフォリオ兼ブログ）
 
-## Getting Started
+個人開発の制作実績とブログ記事を載せている個人サイトです。記事と制作実績は microCMS で管理し、Next.js で表示しています。
 
-First, run the development server:
+サイト：https://www.umeblog.com
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 主な機能
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- トップページ：各ページへのカードと最新記事3件を表示
+- About ページ
+- Portfolio：制作実績の一覧と詳細ページ（microCMS の `works` から取得）
+- Blog：記事の一覧と詳細ページ（microCMS の `blog` から取得）
+  - キーワード検索（タイトル・概要・タグ）とカテゴリでの絞り込み
+  - microCMS の下書きプレビュー（`draftKey` を使った表示）
+- お問い合わせフォーム
+  - Amazon SES で管理者への通知メールと、送信者への自動返信メールを送信
+  - reCAPTCHA v3 とハニーポット項目によるスパム対策
+- ヘッダーに国内7都市の天気と気温を切り替え表示（Open-Meteo API）
+- microCMS 更新時に呼び出す再生成用 API（`/api/revalidate`、シークレットで保護）
+- サイトマップ・robots.txt の自動生成、Google Analytics
+- `public/` に置いたミニアプリ（タイピングゲーム、くじびき、サブスク管理ツール）
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 使用技術
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js 16（App Router）/ React 19 / TypeScript
+- Tailwind CSS 4（`@tailwindcss/typography`）
+- microCMS（`microcms-js-sdk`）
+- Amazon SES（`@aws-sdk/client-ses`）
+- Google reCAPTCHA v3
+- Open-Meteo API
+- AWS Amplify Hosting（`amplify.yml` でビルド設定）
+- pnpm
 
-## Learn More
+## 動かし方
 
-To learn more about Next.js, take a look at the following resources:
+### 必要なもの
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Node.js【要確認：動作確認したバージョン】
+- pnpm
+- microCMS のサービス（`blog` と `works` の API）
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 手順
 
-## Deploy on Vercel
+1. リポジトリを取得して依存パッケージを入れる
+   ```bash
+   git clone https://github.com/umelog-max/portfolio.git
+   cd portfolio
+   pnpm install
+   ```
+2. プロジェクト直下に `.env.local` を作り、次の環境変数を設定する（値は各サービスで発行したもの）
+   ```
+   MICROCMS_SERVICE_DOMAIN=
+   MICROCMS_API_KEY=
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   # お問い合わせフォームを使う場合
+   SES_REGION=
+   SES_ACCESS_KEY_ID=
+   SES_SECRET_ACCESS_KEY=
+   CONTACT_TO_EMAIL=
+   CONTACT_FROM_EMAIL=
+   NEXT_PUBLIC_RECAPTCHA_SITE_KEY=
+   RECAPTCHA_SECRET_KEY=
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   # 再生成APIを使う場合
+   REVALIDATE_SECRET=
+   ```
+3. 開発サーバーを起動する
+   ```bash
+   pnpm dev
+   ```
+4. ブラウザで http://localhost:3000 を開く
+
+## 工夫した点
+
+- ページは60秒ごとの再生成（ISR）にし、さらに microCMS の更新時に `/api/revalidate` を呼ぶことで、記事を公開するとサイトにも反映されるようにしています
+- Amplify 上ではリクエストの `origin` が localhost になるため、プレビュー用のリダイレクトでは `x-forwarded-host` ヘッダーから正しい URL を組み立てています
+- お問い合わせは、ハニーポット → 必須項目チェック → reCAPTCHA のスコア判定の順に確認してからメールを送っています
+- `umeblog.com` へのアクセスは `www.umeblog.com` へ恒久リダイレクトしています
+- トップページで microCMS の取得に失敗しても、最新記事の欄を出さないだけでページ自体は表示されるようにしています
+
+## 開発の進め方
+
+Claude Code を使って開発し、生成されたコードを自分で確認・修正しながら仕上げました。
