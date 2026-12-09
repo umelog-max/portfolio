@@ -35,7 +35,7 @@
 
 ### 必要なもの
 
-- Node.js【要確認：動作確認したバージョン】
+- Node.js 20.9 以上（Next.js 16 の要件。開発は v26 で行っています）
 - pnpm
 - microCMS のサービス（`blog` と `works` の API）
 
