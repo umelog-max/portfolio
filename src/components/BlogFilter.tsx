@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import type { MicroCMSPost } from "@/lib/microcms";
 import { getCategoryStyle } from "@/lib/mock-data";
+import { formatDateHyphen } from "@/lib/date";
 
 export default function BlogFilter({ posts }: { posts: MicroCMSPost[] }) {
   const [query, setQuery] = useState("");
@@ -112,7 +113,7 @@ export default function BlogFilter({ posts }: { posts: MicroCMSPost[] }) {
                   <span className={`font-mono text-xs font-semibold px-2 py-0.5 rounded border ${cat.bg} ${cat.text} ${cat.border}`}>
                     {cat.label}
                   </span>
-                  <span className="font-mono text-xs text-slate-400">{post.publishedAt?.slice(0, 10) ?? "下書き"}</span>
+                  <span className="font-mono text-xs text-slate-400">{post.publishedAt ? formatDateHyphen(post.publishedAt) : "下書き"}</span>
                 </div>
                 <p className="font-semibold text-slate-800 group-hover:text-orange-500 transition-colors">
                   {post.title}

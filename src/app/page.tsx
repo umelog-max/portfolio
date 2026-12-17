@@ -4,6 +4,7 @@ import PixelBg from "@/components/PixelBg";
 import HomeTitle from "@/components/HomeTitle";
 import TiltCard from "@/components/TiltCard";
 import { getPosts } from "@/lib/microcms";
+import { formatDateJa } from "@/lib/date";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -67,11 +68,7 @@ export default async function Home() {
                   className="glass-card p-4 block hover:opacity-80 transition-opacity"
                 >
                   <div className="text-xs mb-1" style={{ color: "#888" }}>
-                    {new Date(post.publishedAt).toLocaleDateString("ja-JP", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
+                    {formatDateJa(post.publishedAt)}
                   </div>
                   <div className="font-bold text-sm sm:text-base" style={{ color: "#1A1A1A" }}>
                     {post.title}

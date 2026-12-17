@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPost, getPosts } from "@/lib/microcms";
 import { getCategoryStyle } from "@/lib/mock-data";
+import { formatDateHyphen } from "@/lib/date";
 
 export const revalidate = 60;
 
@@ -71,7 +72,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
       {/* Header */}
       <div className="glass-card p-8 mb-6">
         <div className="flex items-center gap-3 mb-2">
-          <span className="font-mono text-xs text-slate-400">{post.publishedAt?.slice(0, 10) ?? "下書き"}</span>
+          <span className="font-mono text-xs text-slate-400">{post.publishedAt ? formatDateHyphen(post.publishedAt) : "下書き"}</span>
         </div>
         <h1 className="text-2xl font-black text-slate-900 tracking-tight leading-snug mb-4">
           {post.title}
