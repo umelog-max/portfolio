@@ -1,3 +1,10 @@
+# インストール時に追加スクリプトを実行しない部品（false = 実行しない）
+# pnpm 10 以前向けの設定
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+
+# pnpm 11 以降向けの設定（Amplify は最新の pnpm を使うため必要）
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
